@@ -148,3 +148,18 @@ body.mode-telecommande .telecommande { margin-top: auto; margin-bottom: auto; }
   background: rgba(11,6,24,0.5); color: #fff; font-size: 1.1rem; font-weight: 800; padding: 12px 28px;
 }
 .pause-flottante:active { background: #fff; color: var(--nuit); }
+
+/* Selfie et choix invité / profil */
+.selfie-ligne { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 14px 0 4px; text-align: left; }
+.selfie { -webkit-appearance: none; appearance: none; width: 72px; height: 72px; flex: none; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.06) center / cover no-repeat; color: #fff; font-size: 1.8rem; }
+.selfie.avec-photo { border: 3px solid var(--couleur, #FF2E88); }
+.selfie.avec-photo span { display: none; }
+.selfie-texte { font-size: 0.85rem; opacity: 0.8; }
+.choix-profil { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; margin: 12px 0; }
+.choix-profil button { -webkit-appearance: none; appearance: none; font-family: inherit; border-radius: 16px; padding: 12px 8px;
+  border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.choix-profil button small { font-size: 0.72rem; opacity: 0.75; }
+.choix-profil button.choisi { border-color: #FF2E88; background: rgba(255,46,136,0.18); }
+.avatar-micro { width: 96px; height: 96px; border-radius: 50%; background: center / cover no-repeat; border: 3px solid var(--couleur, #FF2E88); box-shadow: 0 0 24px var(--couleur, #FF2E88); }
+body.mode-telecommande .avatar-micro { width: 52px; height: 52px; }

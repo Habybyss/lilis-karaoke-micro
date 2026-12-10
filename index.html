@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0B0618">
   <title>Lili's Karaoké · Micro</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body class="micro">
   <main id="ecran-pseudo" class="panneau">
@@ -13,6 +13,15 @@
     <p class="sous-titre">Ton téléphone devient un micro</p>
     <label for="pseudo">Ton pseudo</label>
     <input id="pseudo" maxlength="16" autocomplete="nickname" placeholder="Ex. Lili" enterkeyhint="go">
+    <div class="selfie-ligne">
+      <button id="btn-selfie" class="selfie" type="button" aria-label="Prendre un selfie"><span>📸</span></button>
+      <div class="selfie-texte"><strong>Ton selfie</strong><br>Il s'affiche sur la télé (facultatif)</div>
+    </div>
+    <input id="fichier-selfie" type="file" accept="image/*" capture="user" hidden>
+    <div class="choix-profil" role="radiogroup">
+      <button type="button" data-profil="invite"><strong>👋 Invité</strong><small>Je joue, rien n'est gardé</small></button>
+      <button type="button" data-profil="profil"><strong>⭐ Mon profil</strong><small>Mes scores et mes pièces sont gardés</small></button>
+    </div>
     <button id="btn-go" class="gros-bouton">🎤 Prendre le micro</button>
     <p id="msg" class="msg"></p>
   </main>
@@ -20,10 +29,14 @@
   <main id="ecran-micro" class="panneau cache">
     <div class="haut">
       <span id="statut" class="statut">Connexion…</span>
-      <button id="btn-pseudo" class="petit-bouton">Changer de pseudo</button>
+      <span>
+        <button id="btn-selfie2" class="petit-bouton">📸</button>
+        <button id="btn-pseudo" class="petit-bouton">Changer de pseudo</button>
+      </span>
     </div>
     <div class="centre">
       <div id="couleur-nom" class="couleur-nom">Micro</div>
+      <div id="avatar-micro" class="avatar-micro cache"></div>
       <div id="pseudo-affiche" class="pseudo-affiche"></div>
       <div id="note" class="note">–</div>
       <div class="jauge"><div id="jauge-niveau" class="jauge-niveau"></div></div>
@@ -46,6 +59,6 @@
   </main>
 
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="js/mic.js?v=4"></script>
+  <script type="module" src="js/mic.js?v=5"></script>
 </body>
 </html>

@@ -31,6 +31,54 @@ if (!ecranId) {
 
 $('btn-go').addEventListener('click', demarrer);
 
+// ---------- Selfie et profil ----------
+// Le selfie est réduit à 240 px (JPEG) puis gardé sur le téléphone et envoyé à l'écran.
+let photoEnvoyee = false;
+function afficherSelfie() {
+  const photo = localStorage.getItem('lk-selfie');
+  for (const el of [$('btn-selfie'), $('avatar-micro')]) {
+    el.style.backgroundImage = photo ? `url("${photo}")` : '';
+    el.classList.toggle('avec-photo', !!photo);
+  }
+  $('avatar-micro').classList.toggle('cache', !photo);
+}
+afficherSelfie();
+$('btn-selfie').addEventListener('click', () => $('fichier-selfie').click());
+$('btn-selfie2').addEventListener('click', () => $('fichier-selfie').click());
+$('fichier-selfie').addEventListener('change', async () => {
+  const f = $('fichier-selfie').files[0];
+  if (!f) return;
+  try {
+    const img = await createImageBitmap(f);
+    const cote = Math.min(img.width, img.height);
+    const c = document.createElement('canvas');
+    c.width = c.height = 240;
+    c.getContext('2d').drawImage(img, (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 0, 0, 240, 240);
+    localStorage.setItem('lk-selfie', c.toDataURL('image/jpeg', 0.8));
+    afficherSelfie();
+    photoEnvoyee = false;
+    envoyerPhoto();
+  } catch (e) { console.error(e); }
+  $('fichier-selfie').value = '';
+});
+// La liaison n'est pas garantie : on renvoie la photo jusqu'à ce que l'écran confirme
+function envoyerPhoto(essai = 0) {
+  const photo = localStorage.getItem('lk-selfie');
+  if (!photo || photoEnvoyee || !conn || !conn.open || essai > 6) return;
+  envoyer({ type: 'photo', data: photo });
+  setTimeout(() => envoyerPhoto(essai + 1), 2000);
+}
+const modeProfil = () => localStorage.getItem('lk-profil') === 'profil';
+function afficherProfil() {
+  document.querySelectorAll('[data-profil]').forEach((b) => b.classList.toggle('choisi', (b.dataset.profil === 'profil') === modeProfil()));
+}
+afficherProfil();
+document.querySelectorAll('[data-profil]').forEach((b) => b.addEventListener('click', () => {
+  localStorage.setItem('lk-profil', b.dataset.profil);
+  afficherProfil();
+}));
+const bonjour = () => ({ type: 'hello', name: localStorage.getItem('lk-pseudo'), device: appareilId, profil: modeProfil() });
+
 // Boutons de la télécommande : réagissent dès l'appui (pas d'attente du « clic »)
 document.querySelectorAll('.tele, .tele-pause').forEach((b) => {
   b.addEventListener('pointerdown', (e) => {
@@ -48,7 +96,7 @@ $('btn-pseudo').addEventListener('click', () => {
     const pseudo = p.trim().slice(0, 16);
     localStorage.setItem('lk-pseudo', pseudo);
     $('pseudo-affiche').textContent = pseudo;
-    envoyer({ type: 'hello', name: pseudo, device: appareilId });
+    envoyer(bonjour());
   }
 });
 
@@ -142,7 +190,7 @@ function connecter() {
     conn = peer.connect(ecranId, { serialization: 'json', reliable: false });
     conn.on('open', () => {
       statut('Connecté', true);
-      envoyer({ type: 'hello', name: localStorage.getItem('lk-pseudo'), device: appareilId });
+      envoyer(bonjour());
     });
     conn.on('data', recevoir);
     conn.on('close', () => { statut('Déconnecté, nouvel essai…'); setTimeout(reconnecter, 1500); });
@@ -169,6 +217,10 @@ function recevoir(msg) {
     document.body.classList.add('colore');
     $('couleur-nom').textContent = 'Micro ' + msg.colorName;
     statut('Connecté', true);
+    photoEnvoyee = false;
+    envoyerPhoto();
+  } else if (msg.type === 'photoOk') {
+    photoEnvoyee = true;
   } else if (msg.type === 'role') {
     // Le micro 1 pilote les menus ; pendant une chanson, tout le monde redevient un micro
     const t = !!msg.telecommande;
