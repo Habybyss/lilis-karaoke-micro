@@ -122,6 +122,13 @@ body.ecran footer .msg { margin: 0; }
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   transition: transform 80ms, background 80ms;
 }
+.croix .tele { display: grid; place-items: center; padding: 0; line-height: 1; }
+/* Flèches dessinées (les caractères ▲ ◀ ne sont pas centrés sur tous les téléphones) */
+.fleche { width: 0; height: 0; border: 13px solid transparent; pointer-events: none; }
+.haut .fleche { border-bottom: 20px solid currentColor; border-top-width: 0; }
+.bas .fleche { border-top: 20px solid currentColor; border-bottom-width: 0; }
+.gauche .fleche { border-right: 20px solid currentColor; border-left-width: 0; }
+.droite .fleche { border-left: 20px solid currentColor; border-right-width: 0; }
 .tele:active, .tele.appui { background: var(--couleur, #21E6FF); color: var(--nuit); transform: scale(0.92); }
 .tele-ligne { display: flex; gap: 10px; width: 100%; max-width: 340px; }
 .tele.large { flex: 1; font-size: 1rem; padding: 14px 8px; border-radius: 999px; margin: 0; }
