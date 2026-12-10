@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0B0618">
+  <title>Lili's Karaoké · Micro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="micro">
+  <main id="ecran-pseudo" class="panneau">
+    <h1 class="neon">Lili's Karaoké</h1>
+    <p class="sous-titre">Ton téléphone devient un micro</p>
+    <label for="pseudo">Ton pseudo</label>
+    <input id="pseudo" maxlength="16" autocomplete="nickname" placeholder="Ex. Lili" enterkeyhint="go">
+    <button id="btn-go" class="gros-bouton">🎤 Prendre le micro</button>
+    <p id="msg" class="msg"></p>
+  </main>
+
+  <main id="ecran-micro" class="panneau cache">
+    <div class="haut">
+      <span id="statut" class="statut">Connexion…</span>
+      <button id="btn-pseudo" class="petit-bouton">Changer de pseudo</button>
+    </div>
+    <div class="centre">
+      <div id="couleur-nom" class="couleur-nom">Micro</div>
+      <div id="pseudo-affiche" class="pseudo-affiche"></div>
+      <div id="note" class="note">–</div>
+      <div class="jauge"><div id="jauge-niveau" class="jauge-niveau"></div></div>
+    </div>
+    <p class="astuce">Garde l'écran allumé et le téléphone près de la bouche.</p>
+  </main>
+
+  <script src="lib/peerjs.min.js"></script>
+  <script type="module" src="js/mic.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lili's Karaoké · Test des micros</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="ecran">
+  <header>
+    <div>
+      <h1 class="neon">Lili's Karaoké</h1>
+      <p class="sous-titre">Test des téléphones comme micros</p>
+    </div>
+    <div class="qr-bloc">
+      <div id="qr" class="qr"></div>
+      <div>
+        <p class="qr-titre">Scanne pour prendre un micro</p>
+        <p id="lien" class="lien"></p>
+        <p id="etat-ecran" class="statut">Démarrage…</p>
+      </div>
+    </div>
+  </header>
+
+  <section id="micros" class="micros"></section>
+
+  <section class="graphe-bloc">
+    <canvas id="graphe"></canvas>
+  </section>
+
+  <footer>
+    <button id="btn-latence" class="gros-bouton">⏱️ Mesurer la latence (5 bips)</button>
+    <button id="btn-la" class="petit-bouton">Jouer un La de référence</button>
+    <p id="resultat-latence" class="msg"></p>
+  </footer>
+
+  <script src="../lib/qrcode.js"></script>
+  <script src="../lib/peerjs.min.js"></script>
+  <script type="module" src="../js/ecran.js"></script>
+</body>
+</html>
