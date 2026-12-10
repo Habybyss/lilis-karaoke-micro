@@ -222,15 +222,86 @@ function recevoir(msg) {
   } else if (msg.type === 'photoOk') {
     photoEnvoyee = true;
   } else if (msg.type === 'role') {
-    // Le micro 1 pilote les menus ; pendant une chanson, tout le monde redevient un micro
-    const t = !!msg.telecommande;
-    const menu = msg.ecran !== 'chant';
-    $('telecommande').classList.toggle('cache', !(t && menu));
-    document.body.classList.toggle('mode-telecommande', t && menu);
-    $('pause-flottante').classList.toggle('cache', !(t && !menu));
+    // Le micro 1 pilote les menus ; pendant une chanson, tout le monde redevient un micro.
+    // Pendant une Scène libre, chacun peut aussi chercher des chansons (onglet « Chansons »).
+    role = { t: !!msg.telecommande, menu: msg.ecran !== 'chant', file: !!msg.file };
+    afficherRole();
+  } else if (msg.type === 'resultats') {
+    if (msg.n === rechercheN) { rechercheEnCours = null; afficherResultats(msg.liste || []); }
+  } else if (msg.type === 'demandeOk') {
+    const d = demandes.get(msg.n);
+    if (d) { demandes.delete(msg.n); clearTimeout(d.minuteur); }
+    if (d || msg.refus) toast(msg.refus ? msg.refus : `✓ « ${msg.titre} » ajoutée à la file (n° ${msg.place})`, !!msg.refus);
   } else if (msg.type === 'full') {
     statut("Déjà 4 micros connectés. Attends qu'une place se libère.");
   }
+}
+
+// ---------- Rôle : télécommande, chansons, micro ----------
+let role = { t: false, menu: true, file: false };
+let onglet = 'telecommande';
+function afficherRole() {
+  const { t, menu, file } = role;
+  const chansons = menu && file;
+  const ong = t && chansons ? onglet : (chansons ? 'chansons' : 'telecommande');
+  $('onglets').classList.toggle('cache', !(t && chansons));
+  $('telecommande').classList.toggle('cache', !(t && menu && ong === 'telecommande'));
+  $('chansons').classList.toggle('cache', !(chansons && ong === 'chansons'));
+  document.body.classList.toggle('mode-telecommande', menu && (t || chansons));
+  $('pause-flottante').classList.toggle('cache', !(t && !menu));
+  document.querySelectorAll('[data-onglet]').forEach((b) => b.classList.toggle('choisi', b.dataset.onglet === ong));
+  if (chansons && ong === 'chansons' && !$('resultats-chansons').childElementCount) chercherChanson();
+}
+document.querySelectorAll('[data-onglet]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.onglet; afficherRole(); }));
+
+// Recherche dans la bibliothèque de l'écran (la liaison peut perdre un message : on réessaie)
+let rechercheN = 0;
+let rechercheEnCours = null;
+let minuteurSaisie = 0;
+function chercherChanson(essai = 0) {
+  if (essai === 0) rechercheN++;
+  const n = rechercheN;
+  envoyer({ type: 'recherche', q: $('recherche-chanson').value, n });
+  clearTimeout(rechercheEnCours);
+  if (essai < 3) rechercheEnCours = setTimeout(() => { if (n === rechercheN) chercherChanson(essai + 1); }, 2000);
+}
+$('recherche-chanson').addEventListener('input', () => { clearTimeout(minuteurSaisie); minuteurSaisie = setTimeout(chercherChanson, 300); });
+function afficherResultats(liste) {
+  clearTimeout(rechercheEnCours);
+  const zone = $('resultats-chansons');
+  zone.innerHTML = liste.length ? '' : '<p class="vide">Aucune chanson trouvée.</p>';
+  for (const c of liste) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'resultat-chanson';
+    b.innerHTML = '<span class="rc-titre"></span><span class="rc-artiste"></span><span class="rc-plus">＋</span>';
+    b.querySelector('.rc-titre').textContent = c.t;
+    b.querySelector('.rc-artiste').textContent = c.a + (c.n ? '' : ' · paroles');
+    b.addEventListener('click', () => demander(c));
+    zone.appendChild(b);
+  }
+}
+const demandes = new Map();
+let demandeN = 0;
+function demander(c) {
+  const n = ++demandeN;
+  const essayer = (k) => {
+    envoyer({ type: 'demande', k: c.k, n });
+    const d = demandes.get(n);
+    if (d && k < 4) d.minuteur = setTimeout(() => essayer(k + 1), 2000);
+  };
+  demandes.set(n, { minuteur: 0 });
+  if (navigator.vibrate) navigator.vibrate(15);
+  essayer(0);
+}
+let minuteurToast = 0;
+function toast(texte, erreur) {
+  const t = $('toast');
+  t.textContent = texte;
+  t.classList.toggle('erreur', erreur);
+  t.classList.remove('cache');
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => t.classList.add('cache'), 3000);
 }
 
 async function garderEcranAllume() {

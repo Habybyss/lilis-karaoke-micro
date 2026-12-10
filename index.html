@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0B0618">
   <title>Lili's Karaoké · Micro</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body class="micro">
   <main id="ecran-pseudo" class="panneau">
@@ -41,6 +41,15 @@
       <div id="note" class="note">–</div>
       <div class="jauge"><div id="jauge-niveau" class="jauge-niveau"></div></div>
     </div>
+    <nav id="onglets" class="onglets cache">
+      <button type="button" data-onglet="telecommande" class="choisi">🎮 Télécommande</button>
+      <button type="button" data-onglet="chansons">🎵 Chansons</button>
+    </nav>
+    <section id="chansons" class="chansons cache" aria-label="Chansons">
+      <input id="recherche-chanson" class="recherche-chanson" placeholder="🔎 Artiste ou titre…" autocomplete="off" enterkeyhint="search">
+      <div id="resultats-chansons" class="resultats-chansons"></div>
+      <p id="toast" class="toast cache"></p>
+    </section>
     <section id="telecommande" class="telecommande cache" aria-label="Télécommande">
       <p class="tele-titre">🎮 Télécommande</p>
       <div class="croix">
@@ -59,6 +68,6 @@
   </main>
 
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="js/mic.js?v=5"></script>
+  <script type="module" src="js/mic.js?v=6"></script>
 </body>
 </html>
