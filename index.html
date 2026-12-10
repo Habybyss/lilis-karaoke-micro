@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0B0618">
   <title>Lili's Karaoké · Micro</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body class="micro">
   <main id="ecran-pseudo" class="panneau">
@@ -29,8 +29,8 @@
       <div class="jauge"><div id="jauge-niveau" class="jauge-niveau"></div></div>
     </div>
     <section id="telecommande" class="telecommande cache" aria-label="Télécommande">
-      <p class="tele-titre">🎮 Tu as la télécommande</p>
-      <div id="tele-menu" class="croix">
+      <p class="tele-titre">🎮 Télécommande</p>
+      <div class="croix">
         <button class="tele haut" data-k="haut" aria-label="Haut">▲</button>
         <button class="tele gauche" data-k="gauche" aria-label="Gauche">◀</button>
         <button class="tele ok" data-k="ok">OK</button>
@@ -39,17 +39,13 @@
       </div>
       <div class="tele-ligne">
         <button class="tele large" data-k="retour">↩ Retour</button>
-        <button class="tele large" data-k="pause">⏯ Pause</button>
-      </div>
-      <div id="tele-chant" class="tele-ligne cache">
-        <button class="tele large" data-k="gauche">◀ Paroles plus tôt</button>
-        <button class="tele large" data-k="droite">Paroles plus tard ▶</button>
       </div>
     </section>
+    <button id="pause-flottante" class="pause-flottante tele-pause cache" data-k="pause">⏸ Pause</button>
     <p class="astuce">Garde l'écran allumé et le téléphone près de la bouche.</p>
   </main>
 
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="js/mic.js"></script>
+  <script type="module" src="js/mic.js?v=3"></script>
 </body>
 </html>

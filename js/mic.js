@@ -32,7 +32,7 @@ if (!ecranId) {
 $('btn-go').addEventListener('click', demarrer);
 
 // Boutons de la télécommande : réagissent dès l'appui (pas d'attente du « clic »)
-document.querySelectorAll('.tele').forEach((b) => {
+document.querySelectorAll('.tele, .tele-pause').forEach((b) => {
   b.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     b.classList.add('appui');
@@ -170,13 +170,12 @@ function recevoir(msg) {
     $('couleur-nom').textContent = 'Micro ' + msg.colorName;
     statut('Connecté', true);
   } else if (msg.type === 'role') {
-    // Le micro 1 pilote les menus de l'appli
+    // Le micro 1 pilote les menus ; pendant une chanson, tout le monde redevient un micro
     const t = !!msg.telecommande;
-    $('telecommande').classList.toggle('cache', !t);
-    document.body.classList.toggle('mode-telecommande', t);
-    const chant = msg.ecran === 'chant';
-    $('tele-menu').classList.toggle('cache', chant);
-    $('tele-chant').classList.toggle('cache', !chant);
+    const menu = msg.ecran !== 'chant';
+    $('telecommande').classList.toggle('cache', !(t && menu));
+    document.body.classList.toggle('mode-telecommande', t && menu);
+    $('pause-flottante').classList.toggle('cache', !(t && !menu));
   } else if (msg.type === 'full') {
     statut("Déjà 4 micros connectés. Attends qu'une place se libère.");
   }

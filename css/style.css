@@ -98,19 +98,46 @@ body.ecran footer { display: flex; align-items: center; gap: 16px; flex-wrap: wr
 body.ecran footer .msg { margin: 0; }
 
 /* ---------- Télécommande (micro 1) ---------- */
-.telecommande { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.tele-titre { margin: 0; font-weight: 700; color: var(--cyan); font-size: 0.95rem; }
-.croix { display: grid; grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); gap: 8px; }
-.croix .haut { grid-area: 1 / 2; } .croix .gauche { grid-area: 2 / 1; } .croix .ok { grid-area: 2 / 2; }
-.croix .droite { grid-area: 2 / 3; } .croix .bas { grid-area: 3 / 2; }
-.tele {
-  border: 2px solid color-mix(in srgb, var(--couleur, #21E6FF) 70%, white); border-radius: 18px;
-  background: rgba(0,0,0,0.35); color: #fff; font-size: 1.6rem; font-weight: 800;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+.telecommande {
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+  padding: 16px 12px 12px; border-radius: 28px;
+  background: rgba(11,6,24,0.55); border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 0 30px rgba(0,0,0,0.4) inset;
 }
-.tele:active, .tele.appui { background: var(--couleur, #21E6FF); color: var(--nuit); transform: scale(0.94); }
-.tele.ok { border-radius: 50%; font-size: 1.3rem; }
-.tele-ligne { display: flex; gap: 10px; width: 100%; max-width: 360px; }
-.tele.large { flex: 1; font-size: 1rem; padding: 14px 8px; border-radius: 999px; }
-body.mode-telecommande .note { font-size: 2.4rem; }
-body.mode-telecommande .pseudo-affiche { font-size: 2rem; margin-bottom: 0.2em; }
+.tele-titre { margin: 0; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.75rem; color: var(--couleur, #21E6FF); }
+.croix { position: relative; display: grid; grid-template-columns: repeat(3, 76px); grid-template-rows: repeat(3, 76px); }
+.croix::before { /* disque de fond façon manette */
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 70%);
+}
+.croix .haut { grid-area: 1 / 2; border-radius: 18px 18px 6px 6px; }
+.croix .bas { grid-area: 3 / 2; border-radius: 6px 6px 18px 18px; }
+.croix .gauche { grid-area: 2 / 1; border-radius: 18px 6px 6px 18px; }
+.croix .droite { grid-area: 2 / 3; border-radius: 6px 18px 18px 6px; }
+.croix .ok { grid-area: 2 / 2; margin: 6px; border-radius: 50%; background: var(--couleur, #21E6FF); color: var(--nuit); font-size: 1.2rem; box-shadow: 0 0 22px var(--couleur, #21E6FF); }
+.tele {
+  -webkit-appearance: none; appearance: none; font-family: inherit; position: relative;
+  border: 0; border-radius: 16px; background: rgba(255,255,255,0.1); color: #fff;
+  font-size: 1.5rem; font-weight: 800; margin: 3px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  transition: transform 80ms, background 80ms;
+}
+.tele:active, .tele.appui { background: var(--couleur, #21E6FF); color: var(--nuit); transform: scale(0.92); }
+.tele-ligne { display: flex; gap: 10px; width: 100%; max-width: 340px; }
+.tele.large { flex: 1; font-size: 1rem; padding: 14px 8px; border-radius: 999px; margin: 0; }
+
+/* En mode télécommande (menus), l'affichage micro se fait plus discret */
+body.mode-telecommande #ecran-micro { justify-content: flex-start; gap: 18px; }
+body.mode-telecommande .centre { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+body.mode-telecommande .couleur-nom { font-size: 0.9rem; }
+body.mode-telecommande .pseudo-affiche { font-size: 1.6rem; margin: 0; }
+body.mode-telecommande .note, body.mode-telecommande .jauge, body.mode-telecommande .astuce { display: none; }
+body.mode-telecommande .telecommande { margin-top: auto; margin-bottom: auto; }
+
+/* Pendant la chanson : affichage micro complet + petit bouton pause en bas */
+.pause-flottante {
+  -webkit-appearance: none; appearance: none; font-family: inherit;
+  align-self: center; border: 2px solid rgba(255,255,255,0.35); border-radius: 999px;
+  background: rgba(11,6,24,0.5); color: #fff; font-size: 1.1rem; font-weight: 800; padding: 12px 28px;
+}
+.pause-flottante:active { background: #fff; color: var(--nuit); }
