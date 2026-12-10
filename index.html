@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0B0618">
   <title>Lili's Karaoké · Micro</title>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body class="micro">
   <main id="ecran-pseudo" class="panneau">
@@ -41,6 +41,14 @@
       <div id="note" class="note">–</div>
       <div class="jauge"><div id="jauge-niveau" class="jauge-niveau"></div></div>
     </div>
+    <div id="mon-camp" class="mon-camp cache"></div>
+    <button id="btn-photo-equipe" class="gros-bouton secondaire cache" type="button">📸 Photo d'équipe</button>
+    <input id="fichier-equipe" type="file" accept="image/*" capture="environment" hidden>
+    <section id="objet" class="objet cache">
+      <div class="objet-jauge"><div id="objet-jauge"></div></div>
+      <button id="btn-objet" class="objet-bouton" type="button" disabled><span id="objet-emoji">🎁</span><span id="objet-nom">Chante bien pour gagner un objet</span></button>
+      <p id="objet-aide" class="objet-aide"></p>
+    </section>
     <nav id="onglets" class="onglets cache">
       <button type="button" data-onglet="telecommande" class="choisi">🎮 Télécommande</button>
       <button type="button" data-onglet="chansons">🎵 Chansons</button>
@@ -67,7 +75,17 @@
     <p class="astuce">Garde l'écran allumé et le téléphone près de la bouche.</p>
   </main>
 
+  <div id="atoi" class="atoi cache"><div>À TOI !</div></div>
+  <div id="vote" class="vote cache">
+    <p class="vote-q">Ta note pour</p>
+    <h2 id="vote-nom"></h2>
+    <p id="vote-titre" class="vote-titre"></p>
+    <div class="vote-etoiles">
+      <button data-etoiles="1">★</button><button data-etoiles="2">★</button><button data-etoiles="3">★</button><button data-etoiles="4">★</button><button data-etoiles="5">★</button>
+    </div>
+    <p id="vote-merci" class="vote-merci"></p>
+  </div>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="js/mic.js?v=6"></script>
+  <script type="module" src="js/mic.js?v=7"></script>
 </body>
 </html>

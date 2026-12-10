@@ -224,8 +224,26 @@ function recevoir(msg) {
   } else if (msg.type === 'role') {
     // Le micro 1 pilote les menus ; pendant une chanson, tout le monde redevient un micro.
     // Pendant une Scène libre, chacun peut aussi chercher des chansons (onglet « Chansons »).
-    role = { t: !!msg.telecommande, menu: msg.ecran !== 'chant', file: !!msg.file };
+    role = { t: !!msg.telecommande, menu: msg.ecran !== 'chant', file: !!msg.file, camp: msg.camp || null, photoEquipe: !!msg.photoEquipe };
     afficherRole();
+  } else if (msg.type === 'atoi') {
+    aToi(msg);
+  } else if (msg.type === 'objetRecu' || msg.type === 'objetEtat') {
+    afficherObjet(msg);
+  } else if (msg.type === 'objetOk') {
+    toast('Objet lancé !', false);
+  } else if (msg.type === 'objetRefus') {
+    toast(msg.texte || 'Pas maintenant', true);
+  } else if (msg.type === 'partieFin') {
+    $('objet').classList.add('cache');
+  } else if (msg.type === 'vote') {
+    ouvrirVote(msg);
+  } else if (msg.type === 'noteOk') {
+    if (vote && msg.n === vote.n) { vote.confirme = true; $('vote-merci').textContent = 'Merci, vote enregistré ✓'; }
+  } else if (msg.type === 'voteFin') {
+    vote = null; $('vote').classList.add('cache');
+  } else if (msg.type === 'photoEquipeOk') {
+    photoEquipeEnvoyee = true; toast('Photo d\'équipe envoyée ✓', false);
   } else if (msg.type === 'resultats') {
     if (msg.n === rechercheN) { rechercheEnCours = null; afficherResultats(msg.liste || []); }
   } else if (msg.type === 'demandeOk') {
@@ -250,6 +268,12 @@ function afficherRole() {
   document.body.classList.toggle('mode-telecommande', menu && (t || chansons));
   $('pause-flottante').classList.toggle('cache', !(t && !menu));
   document.querySelectorAll('[data-onglet]').forEach((b) => b.classList.toggle('choisi', b.dataset.onglet === ong));
+  // Équipe et photo d'équipe (préparation d'une partie)
+  const c = role.camp;
+  $('mon-camp').classList.toggle('cache', !c);
+  if (c) { $('mon-camp').textContent = c.nom; $('mon-camp').style.setProperty('--c', c.couleur); }
+  $('btn-photo-equipe').classList.toggle('cache', !role.photoEquipe);
+  if (menu) $('objet').classList.add('cache');
   if (chansons && ong === 'chansons' && !$('resultats-chansons').childElementCount) chercherChanson();
 }
 document.querySelectorAll('[data-onglet]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.onglet; afficherRole(); }));
@@ -303,6 +327,76 @@ function toast(texte, erreur) {
   clearTimeout(minuteurToast);
   minuteurToast = setTimeout(() => t.classList.add('cache'), 3000);
 }
+
+// ---------- Parties : « À TOI ! », objets de la Battle, votes du Jury, photo d'équipe ----------
+let minuteurAtoi = 0;
+function aToi(msg) {
+  const a = $('atoi');
+  a.style.setProperty('--c', msg.couleur || '#FFD23F');
+  a.classList.remove('cache');
+  if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 400]);
+  clearTimeout(minuteurAtoi);
+  minuteurAtoi = setTimeout(() => a.classList.add('cache'), 2200);
+}
+function afficherObjet(msg) {
+  $('objet').classList.remove('cache');
+  if (msg.jauge != null) $('objet-jauge').style.width = Math.round(msg.jauge * 100) + '%';
+  const o = msg.objet;
+  $('objet-emoji').textContent = o ? o.emoji : '🎁';
+  $('objet-nom').textContent = o ? o.nom : (msg.monTour ? 'Chante bien pour remplir ta jauge !' : "Prépare-toi pour ton tour");
+  $('objet-aide').textContent = o ? o.aide : '';
+  $('btn-objet').disabled = !o || msg.utilisable === false;
+  $('btn-objet').classList.toggle('pret', !!o && msg.utilisable !== false);
+  if (msg.type === 'objetRecu') { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 200]); toast(`Objet gagné : ${o.emoji} ${o.nom} !`, false); }
+}
+$('btn-objet').addEventListener('click', () => { if (navigator.vibrate) navigator.vibrate(30); envoyer({ type: 'utiliser' }); });
+
+let vote = null;
+function ouvrirVote(msg) {
+  if (vote && vote.n === msg.n) return; // demande renvoyée : déjà affichée
+  vote = { n: msg.n, confirme: false };
+  $('vote-nom').textContent = msg.nom;
+  $('vote-titre').textContent = msg.titre ? `« ${msg.titre} »` : '';
+  $('vote-merci').textContent = '';
+  document.querySelectorAll('[data-etoiles]').forEach((b) => b.classList.remove('allumee'));
+  $('vote').classList.remove('cache');
+  if (navigator.vibrate) navigator.vibrate(100);
+}
+document.querySelectorAll('[data-etoiles]').forEach((b) => b.addEventListener('click', () => {
+  if (!vote) return;
+  const e = Number(b.dataset.etoiles);
+  document.querySelectorAll('[data-etoiles]').forEach((x) => x.classList.toggle('allumee', Number(x.dataset.etoiles) <= e));
+  if (navigator.vibrate) navigator.vibrate(20);
+  const n = vote.n;
+  const envoyerNote = (k) => {
+    if (!vote || vote.n !== n || vote.confirme || k > 5) return;
+    envoyer({ type: 'note', n, etoiles: e });
+    setTimeout(() => envoyerNote(k + 1), 1500);
+  };
+  vote.confirme = false;
+  envoyerNote(0);
+  $('vote-merci').textContent = 'Envoi…';
+}));
+
+let photoEquipeEnvoyee = false;
+$('btn-photo-equipe').addEventListener('click', () => $('fichier-equipe').click());
+$('fichier-equipe').addEventListener('change', async () => {
+  const f = $('fichier-equipe').files[0];
+  if (!f) return;
+  try {
+    const img = await createImageBitmap(f);
+    // Photo de groupe : 480 × 270 (format paysage), recadrée au centre
+    const c = document.createElement('canvas');
+    c.width = 480; c.height = 270;
+    const r = Math.max(480 / img.width, 270 / img.height);
+    c.getContext('2d').drawImage(img, (480 - img.width * r) / 2, (270 - img.height * r) / 2, img.width * r, img.height * r);
+    const data = c.toDataURL('image/jpeg', 0.75);
+    photoEquipeEnvoyee = false;
+    const essayer = (k) => { if (photoEquipeEnvoyee || k > 6) return; envoyer({ type: 'photoEquipe', data }); setTimeout(() => essayer(k + 1), 2000); };
+    essayer(0);
+  } catch (e) { console.error(e); }
+  $('fichier-equipe').value = '';
+});
 
 async function garderEcranAllume() {
   try {

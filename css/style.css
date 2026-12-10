@@ -181,3 +181,29 @@ body.mode-telecommande .avatar-micro { width: 52px; height: 52px; }
 .resultats-chansons .vide { opacity: 0.6; text-align: center; }
 .toast { position: fixed; left: 16px; right: 16px; bottom: 20px; padding: 14px; border-radius: 14px; background: #2EE68A; color: #0B0618; font-weight: 800; text-align: center; z-index: 10; }
 .toast.erreur { background: #FF3B5C; color: #fff; }
+
+/* Parties : équipe, photo d'équipe, « À TOI ! », objets, votes */
+.mon-camp { padding: 6px 16px; border-radius: 999px; background: var(--c, #FF2E88); color: #0B0618; font-weight: 800; }
+.gros-bouton.secondaire { background: rgba(255,255,255,0.1); box-shadow: none; border: 1px solid rgba(255,255,255,0.25); }
+.atoi { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--c, #FFD23F); animation: atoi-flash 300ms ease-in-out 4 alternate; }
+.atoi div { font-size: 3.4rem; font-weight: 900; color: #0B0618; transform: rotate(-6deg); }
+@keyframes atoi-flash { from { opacity: 1; } to { opacity: 0.55; } }
+.objet { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.objet-jauge { width: 100%; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.objet-jauge div { height: 100%; width: 0; background: linear-gradient(90deg, #FFD23F, #FF2E88); transition: width 400ms; }
+.objet-bouton { -webkit-appearance: none; appearance: none; width: 100%; min-height: 150px; border-radius: 28px; border: 0; font: inherit; color: #fff;
+  background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.objet-bouton span:first-child { font-size: 4rem; line-height: 1; }
+.objet-bouton span:last-child { font-weight: 800; }
+.objet-bouton.pret { background: linear-gradient(135deg, #FFD23F, #FF2E88); color: #0B0618; animation: objet-pret 900ms ease-in-out infinite alternate; }
+@keyframes objet-pret { from { transform: scale(1); } to { transform: scale(1.04); box-shadow: 0 0 40px #FFD23F; } }
+.objet-bouton:disabled { opacity: 0.7; }
+.objet-aide { margin: 0; font-size: 0.85rem; opacity: 0.8; text-align: center; }
+.vote { position: fixed; inset: 0; z-index: 15; background: rgba(11,6,24,0.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+.vote-q { margin: 0; opacity: 0.7; }
+.vote h2 { margin: 0; font-size: 2.2rem; }
+.vote-titre { margin: 0; opacity: 0.7; }
+.vote-etoiles { display: flex; gap: 6px; margin: 18px 0; }
+.vote-etoiles button { -webkit-appearance: none; appearance: none; border: 0; background: none; font-size: 3.4rem; color: rgba(255,255,255,0.2); padding: 0 2px; }
+.vote-etoiles button.allumee { color: #FFD23F; text-shadow: 0 0 20px #FFD23F; }
+.vote-merci { min-height: 1.4em; font-weight: 800; color: #2EE68A; }
