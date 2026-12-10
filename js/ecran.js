@@ -299,5 +299,17 @@ $('btn-la').addEventListener('click', () => {
   jouerSon(440, ctx.currentTime + 0.05, 2);
 });
 
+// Gamme de Do majeur (Do4 → Do5) : le téléphone doit afficher les mêmes notes
+$('btn-gamme').addEventListener('click', () => {
+  const ctx = contexteAudio();
+  const gamme = [60, 62, 64, 65, 67, 69, 71, 72];
+  const t0 = ctx.currentTime + 0.1;
+  gamme.forEach((m, i) => {
+    jouerSon(440 * Math.pow(2, (m - 69) / 12), t0 + i * 0.8, 0.7);
+    setTimeout(() => { $('note-jouee').textContent = 'Joué : ' + midiToName(m); }, 100 + i * 800);
+  });
+  setTimeout(() => { $('note-jouee').textContent = ''; }, 100 + gamme.length * 800);
+});
+
 rendreMicros();
 demarrerPeer();
