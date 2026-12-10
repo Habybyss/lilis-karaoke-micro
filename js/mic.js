@@ -30,6 +30,17 @@ if (!ecranId) {
 }
 
 $('btn-go').addEventListener('click', demarrer);
+
+// Boutons de la télécommande : réagissent dès l'appui (pas d'attente du « clic »)
+document.querySelectorAll('.tele').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    b.classList.add('appui');
+    setTimeout(() => b.classList.remove('appui'), 150);
+    if (navigator.vibrate) navigator.vibrate(12);
+    envoyer({ type: 'cmd', k: b.dataset.k });
+  });
+});
 $('pseudo').addEventListener('keydown', (e) => { if (e.key === 'Enter') demarrer(); });
 $('btn-pseudo').addEventListener('click', () => {
   const p = prompt('Ton nouveau pseudo', localStorage.getItem('lk-pseudo') || '');
@@ -158,6 +169,14 @@ function recevoir(msg) {
     document.body.classList.add('colore');
     $('couleur-nom').textContent = 'Micro ' + msg.colorName;
     statut('Connecté', true);
+  } else if (msg.type === 'role') {
+    // Le micro 1 pilote les menus de l'appli
+    const t = !!msg.telecommande;
+    $('telecommande').classList.toggle('cache', !t);
+    document.body.classList.toggle('mode-telecommande', t);
+    const chant = msg.ecran === 'chant';
+    $('tele-menu').classList.toggle('cache', chant);
+    $('tele-chant').classList.toggle('cache', !chant);
   } else if (msg.type === 'full') {
     statut("Déjà 4 micros connectés. Attends qu'une place se libère.");
   }

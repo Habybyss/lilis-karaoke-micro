@@ -96,3 +96,21 @@ body.ecran h1 { font-size: 2.6rem; }
 #graphe { width: 100%; height: 100%; display: block; }
 body.ecran footer { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 body.ecran footer .msg { margin: 0; }
+
+/* ---------- Télécommande (micro 1) ---------- */
+.telecommande { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.tele-titre { margin: 0; font-weight: 700; color: var(--cyan); font-size: 0.95rem; }
+.croix { display: grid; grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); gap: 8px; }
+.croix .haut { grid-area: 1 / 2; } .croix .gauche { grid-area: 2 / 1; } .croix .ok { grid-area: 2 / 2; }
+.croix .droite { grid-area: 2 / 3; } .croix .bas { grid-area: 3 / 2; }
+.tele {
+  border: 2px solid color-mix(in srgb, var(--couleur, #21E6FF) 70%, white); border-radius: 18px;
+  background: rgba(0,0,0,0.35); color: #fff; font-size: 1.6rem; font-weight: 800;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.tele:active, .tele.appui { background: var(--couleur, #21E6FF); color: var(--nuit); transform: scale(0.94); }
+.tele.ok { border-radius: 50%; font-size: 1.3rem; }
+.tele-ligne { display: flex; gap: 10px; width: 100%; max-width: 360px; }
+.tele.large { flex: 1; font-size: 1rem; padding: 14px 8px; border-radius: 999px; }
+body.mode-telecommande .note { font-size: 2.4rem; }
+body.mode-telecommande .pseudo-affiche { font-size: 2rem; margin-bottom: 0.2em; }
